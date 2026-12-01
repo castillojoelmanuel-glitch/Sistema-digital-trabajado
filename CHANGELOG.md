@@ -13,3 +13,6 @@
 | 9 | Noviembre de 2026 | Diseño y ejecución de 27 pruebas con pytest 9.2.0 (carpeta `tests/` y archivo `pytest.ini`) sobre el componente de control de existencias | Avance |
 | 10 | Noviembre de 2026 | Corrección de cinco no conformidades en `Producto`: validación de cantidades y de stock inicial y mínimo, observadores repetidos y observadores que fallan | Ajuste |
 | 11 | Noviembre de 2026 | Validación final: 27 pruebas aprobadas y demo sin cambios en su resultado | Avance |
+| 12 | Noviembre de 2026 | Extracción de las validaciones de `Producto` al módulo `validaciones.py` | Ajuste |
+| 13 | Noviembre de 2026 | Sustitución de `actualizarStock(cantidad, motivo)` por `registrarVenta(cantidad)` y `registrarCompra(cantidad)`, con migración de pruebas y demostración | Ajuste |
+| 14 | Noviembre de 2026 | Ampliación de las pruebas de 27 a 30 y validación final con todas las pruebas aprobadas | Avance |
