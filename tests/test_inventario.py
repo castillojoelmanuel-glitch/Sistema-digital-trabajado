@@ -38,27 +38,34 @@ def arroz():
 
 @pytest.mark.unit
 def test_cp01_venta_correcta_descuenta_stock(arroz):
-    arroz.actualizarStock(-4, "Venta")
+    arroz.registrarVenta(4)
     assert arroz.stock == 8
 
 
 @pytest.mark.unit
 def test_cp01_venta_mayor_al_stock_se_rechaza(arroz):
     with pytest.raises(ValueError):
-        arroz.actualizarStock(-13, "Venta")
+        arroz.registrarVenta(13)
     assert arroz.stock == 12
 
 
 @pytest.mark.unit
 def test_cp01_venta_total_deja_stock_en_cero(arroz):
-    arroz.actualizarStock(-12, "Venta")
+    arroz.registrarVenta(12)
     assert arroz.stock == 0
 
 
 @pytest.mark.unit
 def test_cp01_venta_con_cantidad_no_numerica_lanza_valueerror(arroz):
     with pytest.raises(ValueError):
-        arroz.actualizarStock("abc", "Venta")
+        arroz.registrarVenta("abc")
+    assert arroz.stock == 12
+
+
+@pytest.mark.unit
+def test_cp01_venta_con_cantidad_negativa_se_rechaza(arroz):
+    with pytest.raises(ValueError):
+        arroz.registrarVenta(-4)
     assert arroz.stock == 12
 
 
@@ -73,9 +80,9 @@ def test_cp01_alerta_segun_stock_minimo(capsys, stock, debe_alertar):
 @pytest.mark.integration
 def test_cp01_venta_hasta_el_minimo_dispara_alerta(arroz, capsys):
     arroz.agregarObservador(AlertaStockMinimo())
-    arroz.actualizarStock(-6, "Venta")       # stock 6: sin alerta
+    arroz.registrarVenta(6)       # stock 6: sin alerta
     assert "ALERTA" not in capsys.readouterr().out
-    arroz.actualizarStock(-1, "Venta")       # stock 5 = mínimo
+    arroz.registrarVenta(1)       # stock 5 = mínimo
     assert "ALERTA" in capsys.readouterr().out
 
 
@@ -83,14 +90,21 @@ def test_cp01_venta_hasta_el_minimo_dispara_alerta(arroz, capsys):
 
 @pytest.mark.unit
 def test_cp02_compra_correcta_incrementa_stock(arroz):
-    arroz.actualizarStock(20, "Compra")
+    arroz.registrarCompra(20)
     assert arroz.stock == 32
 
 
 @pytest.mark.unit
 def test_cp02_compra_con_cantidad_cero_se_rechaza(arroz):
     with pytest.raises(ValueError):
-        arroz.actualizarStock(0, "Compra")
+        arroz.registrarCompra(0)
+    assert arroz.stock == 12
+
+
+@pytest.mark.unit
+def test_cp02_compra_con_cantidad_negativa_se_rechaza(arroz):
+    with pytest.raises(ValueError):
+        arroz.registrarCompra(-5)
     assert arroz.stock == 12
 
 
@@ -99,7 +113,7 @@ def test_cp02_movimiento_vacio_no_se_notifica(arroz):
     espia = ObservadorEspia()
     arroz.agregarObservador(espia)
     try:
-        arroz.actualizarStock(0, "Compra")
+        arroz.registrarCompra(0)
     except ValueError:
         pass
     assert espia.avisos == []
@@ -109,7 +123,7 @@ def test_cp02_movimiento_vacio_no_se_notifica(arroz):
 def test_cp02_compra_que_supera_el_minimo_no_alerta(capsys):
     aceite = Producto(2, "Aceite 1 L", 120.0, 3, 5)
     aceite.agregarObservador(AlertaStockMinimo())
-    aceite.actualizarStock(10, "Compra")     # stock 13
+    aceite.registrarCompra(10)     # stock 13
     assert "ALERTA" not in capsys.readouterr().out
 
 
@@ -117,7 +131,7 @@ def test_cp02_compra_que_supera_el_minimo_no_alerta(capsys):
 def test_cp02_compra_que_deja_el_stock_en_el_minimo_mantiene_alerta(capsys):
     aceite = Producto(2, "Aceite 1 L", 120.0, 0, 5)
     aceite.agregarObservador(AlertaStockMinimo())
-    aceite.actualizarStock(5, "Compra")      # stock 5 = mínimo
+    aceite.registrarCompra(5)      # stock 5 = mínimo
     assert "ALERTA" in capsys.readouterr().out
 
 
@@ -145,7 +159,7 @@ def test_cp03_stock_minimo_negativo_se_rechaza():
 def test_cp03_editar_stock_minimo_cambia_el_umbral_de_alerta(arroz, capsys):
     arroz.agregarObservador(AlertaStockMinimo())
     arroz.stockMinimo = 10
-    arroz.actualizarStock(-2, "Venta")       # stock 10 = nuevo mínimo
+    arroz.registrarVenta(2)       # stock 10 = nuevo mínimo
     assert "ALERTA" in capsys.readouterr().out
 
 
@@ -154,7 +168,7 @@ def test_cp03_observador_repetido_se_notifica_una_sola_vez(arroz):
     espia = ObservadorEspia()
     arroz.agregarObservador(espia)
     arroz.agregarObservador(espia)
-    arroz.actualizarStock(-1, "Venta")
+    arroz.registrarVenta(1)
     assert len(espia.avisos) == 1
 
 
@@ -163,7 +177,7 @@ def test_cp03_observador_retirado_deja_de_recibir_avisos(arroz):
     espia = ObservadorEspia()
     arroz.agregarObservador(espia)
     arroz.quitarObservador(espia)
-    arroz.actualizarStock(-1, "Venta")
+    arroz.registrarVenta(1)
     assert espia.avisos == []
 
 
@@ -172,7 +186,7 @@ def test_cp03_observador_defectuoso_no_interrumpe_a_los_demas(arroz):
     espia = ObservadorEspia()
     arroz.agregarObservador(ObservadorDefectuoso())
     arroz.agregarObservador(espia)
-    arroz.actualizarStock(-1, "Venta")
+    arroz.registrarVenta(1)
     assert arroz.stock == 11
     assert len(espia.avisos) == 1
 
@@ -181,9 +195,9 @@ def test_cp03_observador_defectuoso_no_interrumpe_a_los_demas(arroz):
 
 @pytest.mark.unit
 def test_cp04_stock_actual_tras_varios_movimientos(arroz):
-    arroz.actualizarStock(-4, "Venta")
-    arroz.actualizarStock(-4, "Venta")
-    arroz.actualizarStock(20, "Compra")
+    arroz.registrarVenta(4)
+    arroz.registrarVenta(4)
+    arroz.registrarCompra(20)
     assert arroz.stock == 24
 
 
@@ -200,7 +214,7 @@ def test_cp04_productos_distintos_no_se_afectan_entre_si(arroz):
     aceite = Producto(2, "Aceite 1 L", 120.0, 8, 3)
     espia = ObservadorEspia()
     arroz.agregarObservador(espia)
-    aceite.actualizarStock(-2, "Venta")
+    aceite.registrarVenta(2)
     assert espia.avisos == []
     assert (arroz.stock, aceite.stock) == (12, 6)
 
@@ -216,8 +230,8 @@ def test_cp05_historial_inicia_vacio():
 def test_cp05_historial_registra_cada_movimiento_en_orden(arroz):
     registro = RegistroMovimientos()
     arroz.agregarObservador(registro)
-    arroz.actualizarStock(-4, "Venta")
-    arroz.actualizarStock(20, "Compra")
+    arroz.registrarVenta(4)
+    arroz.registrarCompra(20)
     assert registro.historial == [("Arroz 5 lb", "Venta", 8), ("Arroz 5 lb", "Compra", 28)]
 
 
@@ -226,5 +240,14 @@ def test_cp05_movimiento_rechazado_no_se_registra(arroz):
     registro = RegistroMovimientos()
     arroz.agregarObservador(registro)
     with pytest.raises(ValueError):
-        arroz.actualizarStock(-50, "Venta")
+        arroz.registrarVenta(50)
     assert registro.historial == []
+
+
+@pytest.mark.integration
+def test_cp05_el_motivo_corresponde_a_la_operacion(arroz):
+    registro = RegistroMovimientos()
+    arroz.agregarObservador(registro)
+    arroz.registrarVenta(2)
+    arroz.registrarCompra(3)
+    assert [motivo for _, motivo, _ in registro.historial] == ["Venta", "Compra"]

@@ -1,21 +1,18 @@
+from validaciones import validar_cantidad, validar_stock
+
+
 class Producto:
     """Sujeto observado: notifica cuando cambia su stock (RF02)."""
 
     def __init__(self, id, nombre, precio, stock, stockMinimo):
-        if not self._es_entero(stock) or stock < 0:
-            raise ValueError("El stock inicial debe ser un entero mayor o igual a 0")
-        if not self._es_entero(stockMinimo) or stockMinimo < 0:
-            raise ValueError("El stock mínimo debe ser un entero mayor o igual a 0")
+        validar_stock(stock, "El stock inicial")
+        validar_stock(stockMinimo, "El stock mínimo")
         self.id = id
         self.nombre = nombre
         self.precio = precio
         self.stock = stock
         self.stockMinimo = stockMinimo
         self._observadores = []
-
-    @staticmethod
-    def _es_entero(valor):
-        return isinstance(valor, int) and not isinstance(valor, bool)
 
     def agregarObservador(self, observador):
         if observador not in self._observadores:
@@ -32,11 +29,18 @@ class Producto:
                 print(f"AVISO: el observador {type(observador).__name__} "
                       f"falló: {error}")
 
-    def actualizarStock(self, cantidad, motivo):
-        """cantidad negativa = venta (RF04); positiva = compra (RF06)."""
-        if not self._es_entero(cantidad) or cantidad == 0:
-            raise ValueError("La cantidad debe ser un entero distinto de 0")
-        if self.stock + cantidad < 0:
+    def registrarVenta(self, cantidad):
+        """RF04: descuenta del stock la cantidad vendida."""
+        validar_cantidad(cantidad)
+        self._aplicar(-cantidad, "Venta")
+
+    def registrarCompra(self, cantidad):
+        """RF06: incrementa el stock con la cantidad recibida."""
+        validar_cantidad(cantidad)
+        self._aplicar(cantidad, "Compra")
+
+    def _aplicar(self, variacion, motivo):
+        if self.stock + variacion < 0:
             raise ValueError("Stock insuficiente")
-        self.stock += cantidad
+        self.stock += variacion
         self._notificar(motivo)
