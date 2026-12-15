@@ -1,0 +1,6 @@
+[run]
+source = src/inventario
+branch = True
+omit =
+    src/inventario/demo.py
+    src/inventario/benchmark.py
