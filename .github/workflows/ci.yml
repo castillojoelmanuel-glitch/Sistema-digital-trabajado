@@ -1,1 +1,49 @@
+name: Integración continua
 
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validar:
+    name: Validar (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.14"]
+
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@v7
+
+      - name: Configurar Python ${{ matrix.python }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Instalar dependencias
+        run: pip install -r requirements-dev.txt
+
+      - name: Ejecutar pruebas y verificar cobertura mínima del 95 %
+        run: pytest -v --cov --cov-report=term-missing --cov-report=xml --junitxml=resultados.xml --cov-fail-under=95
+
+      - name: Medir métricas de calidad (radon)
+        if: always()
+        run: |
+          echo '### Métricas de calidad (Python ${{ matrix.python }})' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          radon cc -s -a src/inventario >> "$GITHUB_STEP_SUMMARY"
+          radon mi -s src/inventario >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar resultados
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: resultados-python-${{ matrix.python }}
+          path: |
+            resultados.xml
+            coverage.xml
