@@ -251,3 +251,11 @@ def test_cp05_el_motivo_corresponde_a_la_operacion(arroz):
     arroz.registrarVenta(2)
     arroz.registrarCompra(3)
     assert [motivo for _, motivo, _ in registro.historial] == ["Venta", "Compra"]
+
+ # CP-03: Validacion de observadores
+
+@pytest.mark.unit
+@pytest.mark.parametrize("invalido", [None, "texto", 42, object()])
+def test_cp03_observador_invalido_se_rechaza(arroz, invalido):
+    with pytest.raises(TypeError):
+        arroz.agregarObservador(invalido)   

@@ -1,3 +1,5 @@
+
+from observador import ObservadorStock
 from validaciones import validar_cantidad, validar_stock
 
 
@@ -15,6 +17,8 @@ class Producto:
         self._observadores = []
 
     def agregarObservador(self, observador):
+        if not isinstance(observador, ObservadorStock):
+            raise TypeError("El observador debe implementar ObservadorStock")
         if observador not in self._observadores:
             self._observadores.append(observador)
 
