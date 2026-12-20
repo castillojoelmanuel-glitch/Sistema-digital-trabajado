@@ -259,3 +259,28 @@ def test_cp05_el_motivo_corresponde_a_la_operacion(arroz):
 def test_cp03_observador_invalido_se_rechaza(arroz, invalido):
     with pytest.raises(TypeError):
         arroz.agregarObservador(invalido)   
+
+
+
+# ---------------- Devolución de productos (v0.3.0) ----------------
+
+@pytest.mark.unit
+def test_cp02_devolucion_incrementa_stock(arroz):
+    arroz.registrarDevolucion(3)
+    assert arroz.stock == 15
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("invalida", [0, -3, "abc", None])
+def test_cp02_devolucion_con_cantidad_invalida_se_rechaza(arroz, invalida):
+    with pytest.raises(ValueError):
+        arroz.registrarDevolucion(invalida)
+    assert arroz.stock == 12
+
+
+@pytest.mark.integration
+def test_cp05_devolucion_se_registra_con_su_motivo(arroz):
+    registro = RegistroMovimientos()
+    arroz.agregarObservador(registro)
+    arroz.registrarDevolucion(2)
+    assert registro.historial == [("Arroz 5 lb", "Devolución", 14)]
