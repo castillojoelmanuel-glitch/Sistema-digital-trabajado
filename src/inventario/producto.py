@@ -1,4 +1,3 @@
-
 from observador import ObservadorStock
 from validaciones import validar_cantidad, validar_stock
 
@@ -42,6 +41,11 @@ class Producto:
         """RF06: incrementa el stock con la cantidad recibida."""
         validar_cantidad(cantidad)
         self._aplicar(cantidad, "Compra")
+
+    def registrarDevolucion(self, cantidad):
+        """Devolución de un cliente: reincorpora la cantidad al stock."""
+        validar_cantidad(cantidad)
+        self._aplicar(cantidad, "Devolución")
 
     def _aplicar(self, variacion, motivo):
         if self.stock + variacion < 0:
