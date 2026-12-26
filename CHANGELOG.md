@@ -16,3 +16,9 @@
 | 12 | Noviembre de 2026 | Extracción de las validaciones de `Producto` al módulo `validaciones.py` | Ajuste |
 | 13 | Noviembre de 2026 | Sustitución de `actualizarStock(cantidad, motivo)` por `registrarVenta(cantidad)` y `registrarCompra(cantidad)`, con migración de pruebas y demostración | Ajuste |
 | 14 | Noviembre de 2026 | Ampliación de las pruebas de 27 a 30 y validación final con todas las pruebas aprobadas | Avance |
+| 15 | Diciembre de 2026 | Incorporación del flujo de integración continua con GitHub Actions: pruebas, cobertura mínima del 95 % y métricas con radon en Python 3.12 y 3.14 | Avance |
+| 16 | Diciembre de 2026 | Validación del tipo de observador en `Producto.agregarObservador()` (acción A3), con cuatro pruebas nuevas, integrada mediante el pull request #20 | Ajuste |
+| 17 | Diciembre de 2026 | Documentación de la estrategia de ramas, commits y versionado (`CONTRIBUTING.md`) y plantilla de pull request, integradas mediante el pull request #21 | Avance |
+| 18 | Diciembre de 2026 | Regla de protección de `main`: pull request obligatorio y verificaciones de integración continua en verde | Avance |
+| 19 | Diciembre de 2026 | Operación `registrarDevolucion(cantidad)` en `Producto`, con seis pruebas nuevas, integrada mediante el pull request #22 | Avance |
+| 20 | Diciembre de 2026 | Publicación de la versión v0.3.0 con su nota de versión | Avance |
